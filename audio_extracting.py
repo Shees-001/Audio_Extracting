@@ -1,16 +1,25 @@
 import yt_dlp
-import moviepy
+from moviepy import VideoFileClip
 
-def download_video(url, output_path = "video.mp4"):
+def download_video(url, output_path="video.mp4"):
     ydl_opts = {
-        "format" :"bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]",
-        "outtmpl" : output_path,
-        "merge_output_format" : "mp4"
+        "format": "mp4[height<=720]/best",  
+        "outtmpl": output_path,
+        "merge_output_format": "mp4",                  
     }
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
         ydl.download([url])
-    return output_path    
+    return output_path
 
-video_url = "https://www.youtube.com/watch?v=xS5Jg1O35Rs&t=155s"
-file_path = download_video(video_url, "practice_video.mp4")
-print("Video Saved at file path", file_path)
+video_url = "https://www.youtube.com/shorts/NDIq_6ix8eY"
+file_path = download_video(video_url)
+print("Video saved at:", file_path)
+
+
+def extract_audio(video_path, audio_path="audio.mp3"):
+    video = VideoFileClip(video_path)
+    video.audio.write_audiofile(audio_path)
+    return audio_path
+
+file_path = extract_audio("video.mp4")
+print("Audio Extracted at: ", file_path)
